@@ -1,0 +1,151 @@
+{% extends 'base.html' %}
+{% load static %}
+
+{% block title %}Credits{% endblock title %}
+
+{% block page_title %}
+<h4 class="page-title">
+    Credits
+</h4>
+{% endblock page_title %}
+
+
+{% block content %}
+{% load tz %}
+
+<div class="row">
+    <div class="col-12">
+        <div class="card">
+            <div class="card-body">
+                <div class="row">
+                    {% comment %} <div id="alert-box" class="text-center d-block mb-4"></div> {% endcomment %}
+                    <div class="col-lg-5">
+                        <!-- Product image -->
+                        <a href="javascript: void(0);" class="text-center d-block mb-4">
+                            <img src="{{credit.image.url}}" class="img-fluid" style="max-width: 280px;" alt="Product-img">
+                        </a>
+
+                    </div> <!-- end col -->
+                    <div class="col-lg-7">
+                        <form method="post" action="{{data.url}}" id="form-payu" class="ps-lg-4">
+                            {% load shop_tags %}
+
+                            {% csrf_token %}
+                            <input name="merchantId" id="merchantId" type="hidden" value="{{data.merchantId}}">
+                            <input name="accountId" id="accountId" type="hidden" value="{{data.accountId}}">
+                            <input name="description" id="description" type="hidden" value="{{data.description}}">
+                            <input name="referenceCode" id="referenceCode" type="hidden" value="{{data.referenceCode}}">
+                            <input name="amount" id="amount" type="hidden" value="">
+                            <input name="tax" id="tax" type="hidden" value="{{data.tax}}">
+                            <input name="taxReturnBase" id="taxReturnBase" type="hidden" value="{{data.taxReturnBase}}">
+                            <input name="currency" id="currency" type="hidden" value="{{data.currency}}">
+                            <input name="signature" id="signature" type="hidden" value="">
+                            <input name="test" id="test" type="hidden" value="{{data.test}}">
+                            <input name="buyerEmail" id="buyerEmail" type="hidden" value="{{data.buyerEmail}}">
+                            <input name="responseUrl" id="responseUrl" type="hidden" value="{{data.responseUrl}}">
+                            <input name="buyerFullName" id="buyerFullName" type="hidden" value="{{data.buyerFullName}}">
+                            <!-- Product title -->
+                            <h3 class="mt-0">Mokka coin </h3>
+                            <p class="mb-1">Current Quantity</p>
+                            <h4><span class="badge badge-success-lighten">{{balance}} credits</span></h4>
+
+
+                            <!-- Product description -->
+                            <div class="mt-4">
+                                <h6 class="font-14">Price - {{currency}}</h6>
+                                <h3> $<span id="creditPrice" data-credit="{{credit.price}}">{{credit.price}}</span>
+                                </h3>
+                            </div>
+
+                            <!-- Quantity -->
+                            <div class="mt-4">
+                                <h6 class="font-14">Quantity</h6>
+                                <div class="d-flex">
+                                    <!-- https://www.techiedelight.com/restrict-html-input-text-box-to-allow-only-numeric-values/ -->
+                                    <input type="number" min="1" value="1" class="form-control" placeholder="Qty" style="width: 90px;" oninput="this.value = this.value.replace(/[^0-9.]/g, '').replace(/(\..*)\./g, '$1');">
+                                    <button type="submit" class="btn btn-success ms-2"><i class="mdi mdi-cart me-1"></i>
+                                        Add to cart</button>
+                                </div>
+                            </div>
+                        </form>
+                        <br>
+                        <div id="spinner-box" class="text-center"></div>
+                    </div> <!-- end col -->
+                </div> <!-- end row-->
+
+            </div> <!-- end card-body-->
+        </div> <!-- end card-->
+    </div> <!-- end col-->
+</div>
+<!-- end row-->
+
+{% if txstate %}
+<div class="invisible" id="txstate">{{txstate}}</div>
+
+<div id="txstate-modal" class="modal fade" tabindex="-1" role="dialog" aria-hidden="true">
+    <div class="modal-dialog modal-sm">
+        {% if txstate == 'approved' %}
+        <!-- Success Alert Modal -->
+        <div class="modal-content modal-filled bg-success">
+            <div class="modal-body p-4">
+                <div class="text-center">
+                    <i class="dripicons-checkmark h1"></i>
+                    <h4 class="mt-2">Done!</h4>
+                    <p class="mt-3">Your transaction has been successfully completed.</p>
+                </div>
+            </div>
+            <div class="mb-3 text-center">
+                <button type="button" class="btn btn-light" data-bs-dismiss="modal">Close</button>
+            </div>
+        </div><!-- /.modal-content -->
+        {% elif  txstate == 'pending'%}
+        <!-- Pending Alert Modal -->
+        <div class="modal-content modal-filled bg-warning">
+            <div class="modal-body p-4">
+                <div class="text-center">
+                    <i class="dripicons-checkmark h1"></i>
+                    <h4 class="mt-2">Pending!</h4>
+                    <p class="mt-3">Your transaction is pending, credits are added after payment is made.</p>
+                </div>
+            </div>
+            <div class="mb-3 text-center">
+                <button type="button" class="btn btn-light" data-bs-dismiss="modal">Close</button>
+            </div>
+        </div><!-- /.modal-content -->
+        {% else %}
+        <!-- Danger Alert Modal -->
+        <div class="modal-content modal-filled bg-danger">
+            <div class="modal-body p-4">
+                <div class="text-center">
+                    <i class="dripicons-wrong h1"></i>
+                    <h4 class="mt-2">Oops!</h4>
+                    <p class="mt-3">Your payment has not been processed.
+                        There was a problem processing your payment: <b>{{Txstate}}</b>
+                    </p>
+                    <p class="mt-3">Please contact the mokka team.</p>
+                </div>
+            </div>
+            <div class="mb-3 text-center">
+                <button type="button" class="btn btn-light" data-bs-dismiss="modal">Close</button>
+            </div>
+        </div><!-- /.modal-content -->
+        {% endif %}
+    </div><!-- /.modal-dialog -->
+</div><!-- /.modal -->
+
+{% else %}
+<div class="invisible" id="txstate"></div>
+{% endif %}
+
+
+{% endblock content %}
+
+
+{% block extrascripts %}
+
+<!-- third party js -->
+<script src="{% static 'vendor/js/decimal.min.js' %}"></script>
+<script src="{% static 'shop/payucredit.js' %}"></script>
+
+
+{% endblock extrascripts %}

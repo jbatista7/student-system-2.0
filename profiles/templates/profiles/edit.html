@@ -1,0 +1,144 @@
+{% extends 'base.html' %}
+{% load static %}
+
+{% block title %}
+Edit
+{% endblock title %}
+
+{% block page_title %}
+Edit Profile
+{% endblock page_title %}
+
+{% block content %}
+<div class="col-sm-12">
+    <div class="card">
+        <div class="card-body">
+            <div class="tab-content">
+
+                <div class="tab-pane active" id="settings">
+                    <form action="" id="upload-form" method='POST' enctype='multipart/form-data' onsubmit='dateParse("{{qs_profile.active_date_of_birth}}")'>
+                        {% csrf_token %}
+                        <h5 class="mb-4 text-uppercase"><i class="mdi mdi-account-circle me-1"></i> Personal Info</h5>
+                        <div class="row">
+                            <div class="mb-3">
+                                <div class="avatar-lg">
+                                    <img src="{{qs_profile.avatar.url}}" alt="" class="rounded-circle img-thumbnail">
+                                </div>
+                            </div>
+
+                            <div class="row">
+                                <div class="col-md-6">
+                                    <div class="mb-3">
+                                        <label class="form-label">Choose Image</label>
+                                        {{form.avatar}}
+                                        {% if form.avatar.errors %}
+                                        <script>
+                                            const formEvent = document.querySelector("form");
+                                            const $avatar = document.getElementById("id_avatar")
+                                            $avatar.classList.add("is-invalid");
+                                        </script>
+                                        {% endif %}
+                                        <div class="invalid-feedback">The given image does not match valid image
+                                            extensions. Only jpg, jpeg and png.
+                                        </div>
+                                    </div>
+                                </div>
+                                {% if request.user.role == 'student' %}
+                                <div class="col-md-6">
+                                    <div class="mb-3">
+                                        <label for="dateofbirth" class="form-label">Date of Birth</label>
+                                        {{form.date_of_birth}}
+                                    </div>
+                                </div>
+                                {% endif %}
+                            </div>
+
+                            <div class="row">
+                                <div class="col-md-6">
+                                    <div class="mb-3">
+                                        <label for="firstname" class="form-label">First Name</label>
+                                        {{user_form.first_name}}
+                                    </div>
+                                </div>
+                                <div class="col-md-6">
+                                    <div class="mb-3">
+                                        <label for="lastname" class="form-label">Last Name</label>
+                                        {{user_form.last_name}}
+                                    </div>
+                                </div> <!-- end col -->
+                            </div> <!-- end row -->
+
+                            <div class="row">
+                                <div class="col-md-6">
+                                    <div class="mb-3">
+                                        <label for="timezone" class="form-label">Timezone</label>
+                                        {{form.timezone}}
+                                    </div>
+                                </div> <!-- end col -->
+                                <div class="col-md-6">
+                                    <div class="mb-3">
+                                        <label for="phonenumber" class="form-label">Phone Number</label>
+                                        {{form.phone_number}}
+                                    </div>
+                                </div>
+                                {% if request.user.role == 'student' %}
+                                <div class="col-md-6">
+                                    <div class="mb-3">
+                                        <label for="address" class="form-label">Address</label>
+                                        {{form.address}}
+                                    </div>
+                                </div>
+                                <div class="col-md-6">
+                                    <div class="mb-3">
+                                        <label for="city" class="form-label">City</label>
+                                        {{form.city}}
+                                    </div>
+                                </div>
+                                <div class="col-md-6">
+                                    <div class="mb-3">
+                                        <label for="postal_code" class="form-label">Postal Code</label>
+                                        {{form.postal_code}}
+                                    </div>
+                                </div>
+                                {% endif %}
+                            </div> <!-- end row -->
+
+                            <div class="row">
+                                <div class="col-md-6">
+                                    <div class="mb-3">
+                                        <label for="useremail" class="form-label">Email Address</label>
+                                        <input type="email" class="form-control" id="useremail" placeholder="Enter email" value="{{qs_profile.user.email}}" readonly>
+                                        <span class="form-text text-muted"><small>If you want to change email please <a href="{% url 'profiles:email' %}">click</a> here.</small></span>
+                                    </div>
+                                </div>
+                                <div class="col-md-6">
+                                    <div class="mb-3">
+                                        <label for="userpassword" class="form-label">Password</label>
+                                        <input type="password" class="form-control" id="userpassword" readonly>
+                                        <span class="form-text text-muted"><small>If you want to change password please
+                                                <a href="{% url 'accounts:password-change-view' %}">click</a>
+                                                here.</small></span>
+                                    </div>
+                                </div> <!-- end col -->
+                            </div> <!-- end row -->
+                            <div id="alert-box"></div>
+                            <div id="image-box"></div>
+
+                            <div class="text-end">
+                                <button type="submit" class="btn btn-primary mt-2" id="update_profile"><i class="mdi mdi-content-save"></i> Save</button>
+                            </div>
+                    </form>
+                </div>
+                <!-- end settings content-->
+
+            </div> <!-- end tab-content -->
+        </div> <!-- end card body -->
+    </div> <!-- end card -->
+</div>
+{% endblock content %}
+
+
+{% block extrascripts %}
+<script src="{% static 'profiles/customdatepicker.js' %}"></script>
+
+{% endblock extrascripts %}

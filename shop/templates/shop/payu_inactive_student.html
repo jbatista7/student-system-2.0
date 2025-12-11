@@ -1,0 +1,124 @@
+{% extends 'shop/base.html' %}
+
+{% load static %}
+
+{% block title %}go shopping!{% endblock title %}
+
+{% block extracss %}
+<!-- extracss -->
+<link href="{% static 'vendor/css/dataTables.bootstrap5.css' %}" rel="stylesheet" type="text/css">
+<link href="{% static 'vendor/css/responsive.bootstrap5.css' %}" rel="stylesheet" type="text/css">
+
+<!-- third party css end -->
+{% endblock extracss %}
+
+{% comment %} {% block page_title %}
+<h4 class="page-title">
+    Private Lesson Shop
+</h4>
+{% endblock page_title %} {% endcomment %}
+
+
+{% block content %}
+
+<div class="row">
+    <div class="col-12">
+        <div class="card">
+            <div class="card-body">
+                <div class="row">
+                    <div class="col-lg-5">
+                        <!-- Product image -->
+                        <a href="javascript: void(0);" class="text-center d-block mb-4">
+                            <img src="{{obj.image.url}}" class="img-fluid" alt="Product-img">
+                        </a>
+
+                    </div> <!-- end col -->
+                    <div class="col-lg-7">
+                        <form method="post" action="{{data.url}}" id="form-payu">
+                            {% csrf_token %}
+                            <input name="merchantId" id="merchantId" type="hidden" value="{{data.merchantId}}">
+                            <input name="accountId" id="accountId" type="hidden" value="{{data.accountId}}">
+                            <input name="description" id="description" type="hidden" value="{{data.description}}">
+                            <input name="referenceCode" id="referenceCode" type="hidden" value="{{data.referenceCode}}">
+                            <input name="amount" id="amount" type="hidden" value="{{data.amount}}">
+                            <input name="tax" id="tax" type="hidden" value="{{data.tax}}">
+                            <input name="taxReturnBase" id="taxReturnBase" type="hidden" value="{{data.taxReturnBase}}">
+                            <input name="currency" id="currency" type="hidden" value="{{data.currency}}">
+                            <input name="signature" id="signature" type="hidden" value="{{data.signature}}">
+                            <input name="algorithmSignature" id="algorithmSignature" type="hidden" value="MD5">
+                            <input name="test" id="test" type="hidden" value="{{data.test}}">
+                            <input name="buyerEmail" id="buyerEmail" type="hidden" value="{{data.buyerEmail}}">
+                            {% comment %} <input name="buyerFullName" id="buyerFullName" type="hidden" value="{{data.buyerFullName}}"> {% endcomment %}
+                            <input name="responseUrl" id="responseUrl" type="hidden" value="{{data.responseUrl}}">
+                            {% comment %} <input name="confirmationUrl" id="confirmationUrl" type="hidden" value="{{data.confirmationUrl}}"> {% endcomment %}
+                            <!-- Product title -->
+                            <h3 class="mt-0">{{obj.name}} </h3>
+                            <h6 class="font-14 mt-4">Level:</h6>
+                            <p>{{obj.level}}</p>
+                            {% comment %} <p class="mb-1">Lessons:</p> {% endcomment %}
+                            <h6 class="font-14 mt-4">Lessons:</h6>
+                            <h4><span class="badge badge-success-lighten">{{obj.number_of_lessons}}</span></h4>
+
+
+
+                            <!-- Product description -->
+                            <div class="mt-4">
+                                <h6 class="font-14">Price:</h6>
+                                <h3> $<span id="creditPrice" data-credit="{{credit.price}}">{{obj.price}}</span>
+                                </h3>
+                            </div>
+
+                            <!-- Quantity -->
+                            <div class="mt-4">
+                                <button type="submit" class="btn btn-success " id="btn-sent-payu"><i class="mdi mdi-cart me-1"></i>
+                                    Add to
+                                    cart</button>
+                            </div>
+                            <!-- Product description -->
+                            <div class="mt-4">
+                                <h6 class="font-14">Description:</h6>
+                                <p>{{obj.description}}</p>
+                            </div>
+                        </form>
+                        <br>
+                        <div id="spinner-box" class="text-center"></div>
+                    </div> <!-- end col -->
+                </div> <!-- end row-->
+
+
+            </div> <!-- end card-body-->
+        </div> <!-- end card-->
+    </div> <!-- end col-->
+</div>
+
+
+{% load year_tag %}
+
+<!-- Footer Start -->
+<footer class="footer" style="left: 0;">
+    <div class="container-fluid">
+        <div class="row">
+            <div class="col text-center">
+                {% get_year %} © Mokka Online
+            </div>
+        </div>
+    </div>
+</footer>
+<!-- end Footer -->
+
+{% comment %}
+<footer class="footer footer-alt">
+    <span><img src="{% static 'img/MOKKAONLINE.png' %}" alt="logo" height="27"></span>
+</footer> {% endcomment %}
+
+
+{% endblock content %}
+
+{% block extrascripts %}
+
+<!-- third party js -->
+{% comment %}
+<script src="{% static 'shop/payupresignup.js' %}"></script> {% endcomment %}
+
+
+{% endblock extrascripts %}

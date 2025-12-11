@@ -1,0 +1,126 @@
+{% extends 'base.html' %}
+{% load static %}
+
+{% block title %}Group Bookings{% endblock title %}
+
+{% block page_title %}
+<h4 class="page-title">
+    Open Group Bookings
+</h4>
+{% endblock page_title %}
+
+
+{% block content %}
+{% load tz %}
+
+{% load convert_timezone_tag %}
+
+{% localtime off %}
+
+
+<div class="row">
+    <div class="col-12">
+        <div class="row">
+            {% for obj in groupbooking %}
+            <div class="col-lg-6 col-xxl-3">
+                <!-- project card -->
+                <div class="card d-block">
+                    <!-- project-thumbnail -->
+                    <img class="card-img-top" src="{{obj.group_pack.image.url}}" alt="group lesson image">
+
+                    <div class="card-body position-relative">
+
+                        <!-- project title-->
+                        <h4 class="mt-0 mb-3">
+                            <class="text-title">{{obj.group_pack}}
+                        </h4>
+                        <h5>Lesson Overview</h5>
+                        <p class="text-muted font-13 mb-3">{{obj.group_pack.description}}</p>
+
+                        <!-- project detail-->
+                        <div class="row">
+                            <div class="col-md-4">
+                                <div class="mb-3">
+                                    <h5>Start Date</h5>
+                                    {% convert_to_user_timezone obj.start_date request.user obj.teacher as new_date %}
+                                    <p>{{new_date|date:"D F j, Y"}} <br>{{new_date|time:"g:i a"}} </p>
+                                </div>
+                            </div>
+                            <div class="col-md-4">
+                                <div class="mb-3">
+                                    <h5>End Date</h5>
+                                    {% convert_to_user_timezone obj.end_date request.user obj.teacher as new_date %}
+                                    <p>{{new_date|date:"D F j, Y"}} <br>{{new_date|time:"g:i a"}} </p>
+                                </div>
+                            </div>
+                            <div class="col-md-4">
+                                <div class="mb-4">
+                                    <h5>Credits</h5>
+                                    <p>{{obj.group_pack.pack_credits}}</p>
+                                </div>
+                            </div>
+                        </div>
+                        <h5>Schedule</h5>
+                        {% weekdays_timezone obj.sunday obj.monday obj.tuesday obj.wednesday obj.thursday obj.friday obj.saturday  request.user obj.teacher as new_date %}
+                        <div class="col-sm">
+                            <div class="d-flex justify-content-start">
+                                <div>
+                                    <ul class="list-inline font-13">
+                                        {% if obj.sunday %}
+                                        <li class="list-inline-item">
+                                            <i class='uil uil-schedule font-16 me-1'></i> Sunday
+                                            {{new_date.sunday|time:"g:i a"}}
+                                        </li><br>
+                                        {% endif %}
+                                        {% if obj.monday %}
+                                        <li class="list-inline-item">
+                                            <i class='uil uil-schedule font-16 me-1'></i> Monday
+                                            {{new_date.monday|time:"g:i a"}}
+                                        </li><br>
+                                        {% endif %}
+                                        {% if obj.tuesday %}
+                                        <li class="list-inline-item">
+                                            <i class='uil uil-schedule font-16 me-1'></i> Tuesday
+                                            {{new_date.tuesday|time:'g:i a'}}
+                                        </li><br>
+                                        {% endif %}
+                                        {% if obj.wednesday %}
+                                        <li class="list-inline-item">
+                                            <i class='uil uil-schedule font-16 me-1'></i> Wednesday
+                                            {{new_date.wednesday|time:"g:i a"}}
+                                        </li><br>
+                                        {% endif %}
+                                        {% if obj.thursday %}
+                                        <li class="list-inline-item">
+                                            <i class='uil uil-schedule font-16 me-1'></i> Thursday
+                                            {{new_date.thursday|time:"g:i a"}}
+                                        </li><br>
+                                        {% endif %}
+                                        {% if obj.friday %}
+                                        <li class="list-inline-item">
+                                            <i class='uil uil-schedule font-16 me-1'></i> Friday
+                                            {{new_date.friday|time:"g:i a"}}
+                                        </li><br>
+                                        {% endif %}
+                                        {% if obj.saturday %}
+                                        <li class="list-inline-item">
+                                            <i class='uil uil-schedule font-16 me-1'></i> Saturday
+                                            {{new_date.saturday|time:"g:i a"}}
+                                        </li><br>
+                                        {% endif %}
+                                    </ul>
+                                </div>
+                            </div> <!-- end .d-flex-->
+                        </div> <!-- end col -->
+                    </div> <!-- end card-body-->
+                </div> <!-- end card-->
+            </div> <!-- end col -->
+            {% endfor %}
+        </div>
+    </div>
+</div>
+<!-- end row-->
+
+{% endlocaltime %}
+
+{% endblock content %}

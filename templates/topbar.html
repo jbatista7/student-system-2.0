@@ -1,0 +1,151 @@
+<div class="navbar-custom">
+    <ul class="list-unstyled topbar-menu float-end mb-0">
+        <li class="dropdown notification-list topbar-dropdown">
+            <a class="nav-link dropdown-toggle arrow-none" href="#" role="button" aria-haspopup="false" aria-expanded="false" style="cursor:auto;">
+                {% load profile_tags %}
+                {% get_country request as country %}
+                {% comment %} {{country}} {% endcomment %}
+                <img src="{{ MEDIA_URL }}/media/flags/{{country}}.svg" alt="timezone-image" class="me-0 me-sm-1" height="18">
+                <span class="align-middle d-none d-sm-inline-block">
+                    {% get_profile request as user %}
+                    <!-- {{ user.timezone }}-->
+                </span> <i class="d-none d-sm-inline-block align-middle"></i>
+            </a>
+        </li>
+        <li class="dropdown notification-list">
+            <a class="nav-link dropdown-toggle arrow-none" data-bs-toggle="dropdown" href="#" role="button" aria-haspopup="false" aria-expanded="false">
+                <i class="dripicons-bell noti-icon"></i>
+                <span class="noti-icon-badge"></span>
+            </a>
+            <div class="dropdown-menu dropdown-menu-end dropdown-menu-animated dropdown-lg">
+
+                <!-- item-->
+                <div class="dropdown-item noti-title">
+                    <h5 class="m-0">
+                        Notification
+                    </h5>
+                </div>
+
+                <div style="max-height: 230px;" data-simplebar="">
+                    {% comment %} {% if request.user %} {% endcomment %}
+                    {% load notification_tag %}
+                    {% load tz %}
+                    {% localtime off %}
+                    <!-- astimezone working with this -->
+                    {% if request.user.role == 'student' %}
+                    {% get_student_notifications request.user as notifications %}
+                    {% comment %} {% get_notifications request.user as notifications %} {% endcomment %}
+                    {% comment %} {% for key, value in notifications.items %} {% endcomment %}
+                    {% for notification in notifications %}
+                    <!-- item-->
+                    <a href="javascript:void(0);" class="dropdown-item notify-item">
+                        {% if notification.0 == 'p' %}
+                        <div class="notify-icon bg-primary">
+                            <i class="mdi mdi-account"></i>
+                            {% else %}
+                            <div class="notify-icon bg-info">
+                                <i class="mdi mdi-account-multiple"></i>
+                                {% endif %}
+                            </div>
+                            <p class="notify-details">{{notification.1}}
+                                <small class="text-muted">{{notification.2|date:"D g:i a"}}</small>
+                                {% comment %} <small class="text-muted">{{notification.2|timezone:request.user.student.timezone|date:"D g:i a"}}</small>
+                                {% endcomment %}
+                            </p>
+                    </a>
+                    {% endfor %}
+                    {% else %}
+                    {% get_teacher_notifications request.user as notifications %}
+                    {% for notification in notifications %}
+                    {% load tz %}
+                    <!-- item-->
+                    <a href="javascript:void(0);" class="dropdown-item notify-item">
+                        {% if notification.0 == 'p' %}
+                        <div class="notify-icon bg-primary">
+                            <i class="mdi mdi-account"></i>
+                            {% else %}
+                            <div class="notify-icon bg-info">
+                                <i class="mdi mdi-account-multiple"></i>
+                                {% endif %}
+                            </div>
+                            <p class="notify-details">{{notification.1}}
+                                <small class="text-muted">{{notification.2|date:"D g:i a"}}</small>
+                            </p>
+                    </a>
+                    {% endfor %}
+                    {% endif %}
+                    {% endlocaltime %}
+
+                </div>
+            </div>
+        </li>
+
+
+        {% if request.user.role == 'student' %}
+        {% load shop_tags %}
+        {% get_credit as credits %}
+
+        <li class="dropdown notification-list topbar-dropdown">
+            <a class="nav-link dropdown-toggle arrow-none" href="#" role="button" aria-haspopup="false" aria-expanded="false" style="cursor:auto;">
+                <img src="{{credits.image.url}}" alt="coin-image" class="me-0 me-sm-1" height="24">
+
+
+                <span class="align-middle d-none d-sm-inline-block">{{request.user.student.balance}}
+                </span> <i class="d-none d-sm-inline-block align-middle"></i>
+            </a>
+        </li>
+
+        {% endif %}
+
+        <li class="dropdown notification-list">
+            <a class="nav-link dropdown-toggle nav-user arrow-none me-0" data-bs-toggle="dropdown" role="button" aria-haspopup="false" aria-expanded="false">
+                {% load profile_tags %}
+                {% get_profile request as profile %}
+                <span class="account-user-avatar">
+                    {% if not request.user.is_admin %}
+                    <img src="{{profile.avatar.url}}" alt="user-image" class="rounded-circle">
+                    {% else %}
+                    <img src="{{ MEDIA_URL }}/media/avatar.png" alt="user-image" class="rounded-circle">
+                    {% endif %}
+                </span>
+                <span>
+                    <span class="account-user-name">
+                        {{profile.user.full_name}}
+                    </span>
+                    {% if profile.user.role == 'teacher' %}
+                    <span class="account-position">Teacher {{profile.user.id}}</span>
+                    {% elif profile.user.role == 'student' %}
+                    <span class="account-position">Student {{profile.user.id}}</span>
+                    {% elif request.user.is_admin %}
+                    <span class="account-position">Admin</span>
+                    {% endif %}
+                </span>
+            </a>
+            <div class="dropdown-menu dropdown-menu-end dropdown-menu-animated topbar-dropdown-menu profile-dropdown">
+
+                <!-- item-->
+                <div class=" dropdown-header noti-title">
+                    <h6 class="text-overflow m-0">Welcome !</h6>
+                </div>
+
+                {% if not request.user.is_admin %}
+                <!-- item-->
+                <a href="{% url 'profiles:profile' %}" class="dropdown-item notify-item">
+                    <i class="mdi mdi-account-circle me-1"></i>
+                    <span>My Profile</span>
+                </a>
+
+                {% endif %}
+
+                <!-- item-->
+                <a href="{% url 'logout' %}" class="dropdown-item notify-item">
+                    <i class="mdi mdi-logout me-1"></i>
+                    <span>Logout</span>
+                </a>
+            </div>
+        </li>
+    </ul>
+    <button class="button-menu-mobile open-left">
+        <i class="mdi mdi-menu"></i>
+    </button>
+</div>

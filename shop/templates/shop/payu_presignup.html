@@ -1,0 +1,87 @@
+{% extends 'shop/base.html' %}
+
+{% load static %}
+
+{% block title %}go shopping!{% endblock title %}
+
+{% block content %}
+{% load tz %}
+
+<div class="row">
+    <div class="col-12">
+        <div class="card">
+            <div class="card-body">
+                <div class="row">
+                    {% comment %} <div id="alert-box" class="text-center d-block mb-4"></div> {% endcomment %}
+                    <div class="col-lg-5">
+                        <!-- Product image -->
+                        <a href="javascript: void(0);" class="text-center d-block mb-4">
+                            <img src="{{credit.image.url}}" class="img-fluid" style="max-width: 280px;" alt="Product-img">
+                        </a>
+
+                    </div> <!-- end col -->
+                    <div class="col-lg-7">
+                        <form method="post" action="{{data.url}}" id="form-payu" class="ps-lg-4">
+                            {% load shop_tags %}
+
+                            {% csrf_token %}
+                            <input name="merchantId" id="merchantId" type="hidden" value="{{data.merchantId}}">
+                            <input name="accountId" id="accountId" type="hidden" value="{{data.accountId}}">
+                            <input name="description" id="description" type="hidden" value="{{data.description}}">
+                            <input name="referenceCode" id="referenceCode" type="hidden" value="{{data.referenceCode}}">
+                            <input name="amount" id="amount" type="hidden" value="{{data.amount}}">
+                            <input name="tax" id="tax" type="hidden" value="{{data.tax}}">
+                            <input name="taxReturnBase" id="taxReturnBase" type="hidden" value="{{data.taxReturnBase}}">
+                            <input name="currency" id="currency" type="hidden" value="{{data.currency}}">
+                            <input name="signature" id="signature" type="hidden" value="{{data.signature}}">
+                            <input name="test" id="test" type="hidden" value="{{data.test}}">
+                            <input name="buyerEmail" id="buyerEmail" type="hidden" value="{{data.buyerEmail}}">
+                            <input name="responseUrl" id="responseUrl" type="hidden" value="{{data.responseUrl}}">
+                            <input name="buyerFullName" id="buyerFullName" type="hidden" value="{{data.buyerFullName}}">
+                            <!-- Product title -->
+                            <h3 class="mt-0">Mokka coin </h3>
+
+
+                            <!-- Product description -->
+                            <div class="mt-4">
+                                <h6 class="font-14">Price - USD</h6>
+                                <h3> $<span id="creditPrice" data-credit="{{credit.price}}">{{data.amount}}</span>
+                                </h3>
+                            </div>
+
+                            <!-- Quantity -->
+                            <div class="mt-4">
+                                <h6 class="font-14">Quantity</h6>
+                                <div class="d-flex">
+                                    <!-- https://www.techiedelight.com/restrict-html-input-text-box-to-allow-only-numeric-values/ -->
+                                    <h3> <span>{{credit_quantity}}</span> credits</h3>
+                                    <button type="submit" class="btn btn-success ms-2"><i class="mdi mdi-cart me-1"></i>
+                                        Add to cart</button>
+                                </div>
+                            </div>
+                        </form>
+                        <br>
+                        <div id="spinner-box" class="text-center"></div>
+                    </div> <!-- end col -->
+                </div> <!-- end row-->
+
+            </div> <!-- end card-body-->
+        </div> <!-- end card-->
+    </div> <!-- end col-->
+</div>
+<!-- end row-->
+
+
+
+{% endblock content %}
+
+
+{% block extrascripts %}
+
+<!-- third party js -->
+{% comment %}
+<script src="{% static 'vendor/js/decimal.min.js' %}"></script>
+<script src="{% static 'shop/payucredit.js' %}"></script> {% endcomment %}
+
+
+{% endblock extrascripts %}

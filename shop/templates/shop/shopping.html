@@ -1,0 +1,282 @@
+{% extends 'base.html' %}
+{% load static %}
+
+{% block title %}My shopping{% endblock title %}
+
+{% block page_title %}
+<h4 class="page-title">
+    My shopping
+</h4>
+{% endblock page_title %}
+
+
+{% block content %}
+{% load tz %}
+
+<div class="row">
+    <div class="col-12">
+        <div class="card">
+            <div class="card-body">
+
+                <!-- Checkout Steps -->
+                <ul class="nav nav-pills bg-nav-pills nav-justified mb-3">
+                    <li class="nav-item">
+                        <a href="#private-lessons" data-bs-toggle="tab" aria-expanded="true" class="nav-link rounded-0 active">
+                            <i class="mdi mdi-account font-18"></i>
+                            <span class="d-none d-lg-block">Private Lessons</span>
+                        </a>
+                    </li>
+                    <li class="nav-item">
+                        <a href="#group-lessons" data-bs-toggle="tab" aria-expanded="false" class="nav-link rounded-0">
+                            <i class="mdi mdi-account-group font-18"></i>
+                            <span class="d-none d-lg-block">Group Lessons</span>
+                        </a>
+                    </li>
+                    <li class="nav-item">
+                        <a href="#credits" data-bs-toggle="tab" aria-expanded="false" class="nav-link rounded-0">
+                            {% load shop_tags %}
+                            {% get_credit as credits %}
+                            {% comment %} {{credits}} {% endcomment %}
+                            {% comment %} <i class="mdi mdi-cash-multiple font-18"></i> {% endcomment %}
+                            <img src="{{credits.image.url}}" alt="coin-image" class="mt-1 mb-1" height="18">
+                            <span class="d-none d-lg-block">Credits</span>
+                        </a>
+                    </li>
+                </ul>
+
+                <!-- Private Lessons -->
+                <div class="tab-content">
+
+                    <!-- Private Lessons Content-->
+                    <div class="tab-pane show active" id="private-lessons">
+                        <div class="row">
+                            <div class="table-responsive mt-4">
+                                <table class="table table-bordered table-centered mb-0">
+                                    <thead class="table-light">
+                                        <tr>
+                                            <th>Name</th>
+                                            <th>Price</th>
+                                            <th>Date</th>
+                                            <th>Status</th>
+                                            <th>Invoice</th>
+                                        </tr>
+                                    </thead>
+                                    <tbody>
+                                        {% comment %} Presignup Pack Pack {% endcomment %}
+                                        {% comment %} {% for obj in outlets_presignup reversed %}
+                                        <tr>
+                                            <td>{{obj.pack.name}}</td>
+                                            <td>${{obj.price}}</td>
+
+                                            <td>{{obj.created|timezone:request.user.student.timezone|date:"D F j, Y, g:i a"}}
+                                            </td>
+                                            <td>{{obj.status}}</td>
+                                        </tr>
+                                        {% endfor %} {% endcomment %}
+
+                                        {% comment %} Private Pack {% endcomment %}
+                                        {% for obj in outlets_privatepack reversed %}
+                                        <tr>
+                                            <td>{{obj.pack.name}}</td>
+                                            <td>{{obj.pack_credits}} credits</td>
+                                            <td>{{obj.created|timezone:request.user.student.timezone|date:"D F j, Y, g:i a"}}
+                                            </td>
+                                            <td>{{obj.status}}</td>
+                                            <td>
+                                                {% if obj.invoice %}
+                                                <div class="row align-items-center">
+                                                    <div class="col-auto">
+                                                        <div class="avatar-sm">
+                                                            <span class="avatar-title rounded">
+                                                                .PDF
+                                                            </span>
+                                                        </div>
+                                                    </div>
+                                                    <div class="col ps-0">
+                                                        <a href="{{obj.invoice.url}}" class="text-muted fw-bold">{{obj.invoice.name|get_filename}}</a>
+                                                        {% comment %} <p class="mb-0">{{obj.invoice.size|convert_byte_to_mib}} Mb</p> {% endcomment %}
+                                                    </div>
+                                                    <div class="col-auto">
+                                                        <!-- Button -->
+                                                        <a href="{{obj.invoice.url}}" class="btn btn-link btn-lg text-muted" download>
+                                                            <i class="dripicons-download"></i>
+                                                        </a>
+                                                    </div>
+                                                </div>
+                                                {% endif %}
+                                            </td>
+                                        </tr>
+                                        {% endfor %}
+                                    </tbody>
+                                </table>
+                            </div> <!-- end table-responsive-->
+
+                        </div> <!-- end row-->
+                    </div>
+                    <!-- End Private Lessons Content-->
+
+                    <!-- Group Lessons Content-->
+                    <div class="tab-pane" id="group-lessons">
+                        <div class="row">
+                            <div class="table-responsive mt-4">
+                                <table class="table table-bordered table-centered mb-0">
+                                    <thead class="table-light">
+                                        <tr>
+                                            <th>Name</th>
+                                            <th>Price</th>
+                                            <th>Date</th>
+                                            <th>Status</th>
+                                        </tr>
+                                    </thead>
+                                    <tbody>
+                                        {% for obj in outlets_grouppack reversed %}
+                                        <tr>
+                                            <td>{{obj.group_pack.name}}</td>
+                                            <td>{{obj.pack_credits}} credits</td>
+                                            <td>{{obj.created|timezone:request.user.student.timezone|date:"D F j, Y, g:i a"}}
+                                            </td>
+                                            <td>{{obj.status}}</td>
+                                        </tr>
+                                        {% endfor %}
+                                    </tbody>
+                                </table>
+                            </div> <!-- end table-responsive-->
+
+                        </div> <!-- end row-->
+                    </div>
+                    <!-- End Group Lessons Content-->
+
+                    <!-- Credits Content-->
+                    <div class="tab-pane" id="credits">
+                        <div class="row">
+                            <div class="table-responsive mt-4">
+                                <table class="table table-bordered table-centered mb-0">
+                                    <thead class="table-light">
+                                        <tr>
+                                            <th>Quantity</th>
+                                            <th>Price</th>
+                                            <th>Date</th>
+                                            <th>Invoice</th>
+                                        </tr>
+                                    </thead>
+                                    <tbody id="tbody-presignup-credit">
+                                        {% for obj in outlets_credits reversed %}
+                                        <tr>
+                                            <td>{{obj.credit_quantity}}
+                                            </td>
+                                            <td>${{obj.price}}</td>
+                                            <td>{{obj.created|timezone:request.user.student.timezone|date:"D F j, Y, g:i a"}}
+                                            </td>
+                                            <td>
+                                                {% if obj.invoice %}
+                                                <div class="row align-items-center">
+                                                    <div class="col-auto">
+                                                        <div class="avatar-sm">
+                                                            <span class="avatar-title rounded">
+                                                                .PDF
+                                                            </span>
+                                                        </div>
+                                                    </div>
+                                                    <div class="col ps-0">
+                                                        <a href="javascript:void(0);" class="text-muted fw-bold">{{obj.invoice.name|get_filename}}</a>
+                                                        {% comment %} <p class="mb-0">{{obj.invoice.size|convert_byte_to_mib}} Mb</p> {% endcomment %}
+                                                    </div>
+                                                    <div class="col-auto">
+                                                        <!-- Button -->
+                                                        <a href="{{obj.invoice.url}}" class="btn btn-link btn-lg text-muted" download>
+                                                            <i class="dripicons-download"></i>
+                                                        </a>
+                                                    </div>
+                                                </div>
+                                                {% endif %}
+
+                                            </td>
+                                        </tr>
+                                        {% endfor %}
+                                    </tbody>
+                                </table>
+                            </div> <!-- end table-responsive-->
+
+                        </div> <!-- end row-->
+                    </div>
+                    <!-- End Credits Content-->
+
+                </div> <!-- end tab content-->
+
+            </div> <!-- end card-body-->
+        </div> <!-- end card-->
+    </div> <!-- end col-->
+</div>
+<!-- end row-->
+<script type="text/javascript">
+    if ("{{outlets_presignup}}"){
+        const tbodyPresignupCredit = document.getElementById("tbody-presignup-credit");
+        if(tbodyPresignupCredit.firstElementChild){
+            tbodyPresignupCredit.firstElementChild.insertAdjacentHTML(
+                "beforebegin",
+                `<tr>
+                    <td>{{outlets_presignup.credit_quantity}}</td>
+                    <td>$ {{outlets_presignup.price}} </td>
+                    <td>{{outlets_presignup.created|timezone:request.user.student.timezone|date:"D F j, Y, g:i a"}}
+                    </td>
+                    <td>
+                        {% if outlets_presignup.invoice %}
+                        <div class="row align-items-center">
+                            <div class="col-auto">
+                                <div class="avatar-sm">
+                                    <span class="avatar-title rounded">
+                                        .PDF
+                                    </span>
+                                </div>
+                            </div>
+                            <div class="col ps-0">
+                                <a href="javascript:void(0);" class="text-muted fw-bold">{{outlets_presignup.invoice.name|get_filename}}</a>
+                            </div>
+                            <div class="col-auto">
+                                <!-- Button -->
+                                <a href="{{outlets_presignup.invoice.url}}" class="btn btn-link btn-lg text-muted" download>
+                                    <i class="dripicons-download"></i>
+                                </a>
+                            </div>
+                        </div>
+                        {% endif %}
+                    </td>
+                </tr>`
+            );
+        }
+        else{
+            tbodyPresignupCredit.innerHTML =`<tr>
+                <td>{{outlets_presignup.credit_quantity}}</td>
+                <td>$ {{outlets_presignup.price}} </td>
+                <td>{{outlets_presignup.created|timezone:request.user.student.timezone|date:"D F j, Y, g:i a"}}
+                </td>
+                <td>
+                    {% if outlets_presignup.invoice %}
+                    <div class="row align-items-center">
+                        <div class="col-auto">
+                            <div class="avatar-sm">
+                                <span class="avatar-title rounded">
+                                    .PDF
+                                </span>
+                            </div>
+                        </div>
+                        <div class="col ps-0">
+                            <a href="javascript:void(0);" class="text-muted fw-bold">{{outlets_presignup.invoice.name|get_filename}}</a>
+                        </div>
+                        <div class="col-auto">
+                            <!-- Button -->
+                            <a href="{{outlets_presignup.invoice.url}}" class="btn btn-link btn-lg text-muted" download>
+                                <i class="dripicons-download"></i>
+                            </a>
+                        </div>
+                    </div>
+                    {% endif %}
+                </td>
+            </tr>`
+
+        }
+    }
+    
+</script>
+
+{% endblock content %}

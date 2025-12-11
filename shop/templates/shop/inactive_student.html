@@ -1,0 +1,103 @@
+{% extends 'shop/base.html' %}
+
+{% load static %}
+
+{% block title %}Inactive user{% endblock title %}
+
+{% block content %}
+
+
+<!-- start page title -->
+<div class="row">
+    <div class="col-12 text-center d-block mb-4">
+        <h1>Your account is deactivated</h1>
+        <p>
+            You must press the button below to pay the debt.
+        </p>
+    </div>
+</div>
+<!-- end page title -->
+
+
+<div class="row">
+    <div class="col-12">
+        <div class="card">
+            <div class="card-body">
+                <!-- task description -->
+                <div class="row mt-3">
+                    <div class="col">
+
+                        <h5 class="mt-3">
+                            Debt: ${{pending_debt}}
+                        </h5>
+
+                        <p class="text-muted mb-3">
+                            {{debt_message}}
+                        </p>
+                    </div> <!-- end col -->
+                </div>
+                <!-- end task description -->
+                <div class="row">
+                    <div class="col text-center">
+                        <form method="post" action="{{data.url}}" id="form-payu">
+                            {% csrf_token %}
+                            <input name="merchantId" id="merchantId" type="hidden" value="{{data.merchantId}}">
+                            <input name="accountId" id="accountId" type="hidden" value="{{data.accountId}}">
+                            <input name="description" id="description" type="hidden" value="{{data.description}}">
+                            <input name="referenceCode" id="referenceCode" type="hidden" value="{{data.referenceCode}}">
+                            <input name="amount" id="amount" type="hidden" value="{{data.amount}}">
+                            <input name="tax" id="tax" type="hidden" value="{{data.tax}}">
+                            <input name="taxReturnBase" id="taxReturnBase" type="hidden" value="{{data.taxReturnBase}}">
+                            <input name="currency" id="currency" type="hidden" value="{{data.currency}}">
+                            <input name="signature" id="signature" type="hidden" value="{{data.signature}}">
+                            <input name="test" id="test" type="hidden" value="{{data.test}}">
+                            <input name="buyerEmail" id="buyerEmail" type="hidden" value="{{data.buyerEmail}}">
+                            <input name="buyerFullName" id="buyerFullName" type="hidden" value="{{data.buyerFullName}}">
+                            <input name="responseUrl" id="responseUrl" type="hidden" value="{{data.responseUrl}}">
+
+                            <!-- Quantity -->
+                            <div class="mt-4">
+                                <button type="submit" class="btn btn-success " id="btn-sent-payu"><i class="mdi mdi-cart me-1"></i>
+                                    PAY DEBT</button>
+                            </div>
+                        </form>
+                        <br>
+                        <div id="spinner-box" class="text-center"></div>
+
+                    </div> <!-- end col -->
+                </div> <!-- end row-->
+
+
+
+            </div> <!-- end card-body-->
+        </div> <!-- end card-->
+    </div> <!-- end col-->
+</div>
+
+
+<!-- Footer Start -->
+{% load year_tag %}
+<footer class="footer" style="left: 0;">
+    <div class="container-fluid">
+        <div class="row">
+            <div class="col text-center">
+                {% get_year %} © Mokka Online
+            </div>
+        </div>
+    </div>
+</footer>
+<!-- end Footer -->
+
+
+{% comment %} <footer class="footer footer-alt">
+    <span><img src="{% static 'img/MOKKAONLINE.png' %}" alt="logo" height="27"></span>
+</footer> {% endcomment %}
+{% endblock %}
+
+{% block extrascripts %}
+
+<!-- third party js -->
+<script src="{% static 'profiles/privacypolicies.js' %}"></script>
+
+
+{% endblock extrascripts %}

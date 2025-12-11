@@ -1,0 +1,233 @@
+{% extends 'base.html' %}
+{% load static %}
+{% block title %}Private Bookings{% endblock title %}
+
+<!-- extracss -->
+{% block extracss %}
+
+<link href="{% static 'vendor/css/dataTables.bootstrap5.css' %}" rel="stylesheet" type="text/css">
+<link href="{% static 'vendor/css/responsive.bootstrap5.css' %}" rel="stylesheet" type="text/css">
+<link href="{% static 'vendor/css/fullcalendar.min.css' %}" rel="stylesheet" type="text/css">
+<!-- third party css end -->
+
+{% endblock extracss %}
+{% block page_title %}
+
+<h4 class="page-title">
+    Finished Private Bookings
+</h4>
+
+{% endblock page_title %}
+{% block content %}
+
+{% load tz %}
+
+{% load convert_timezone_tag %}
+
+{% localtime off %}
+
+{{ request.user.id|json_script:"user_id" }}
+
+<div class="row">
+    <div class="col-12">
+
+        <div class="card">
+            <div id="calendar" class="card" style="padding:20px;"></div>
+        </div> <!-- end card -->
+
+
+        <!-- Add New Event MODAL -->
+        <div class="modal fade" id="event-modal" tabindex="-1">
+            <div class="modal-dialog">
+                <div class="modal-content">
+                    <form class="needs-validation" name="event-form" id="form-event" novalidate="">
+                        <div class="modal-header py-3 px-4 border-bottom-0">
+                            <h5 class="modal-title" id="modal-title">Private Booking</h5>
+                            <button type="button" class="btn-close" data-bs-dismiss="modal" aria-label="Close"></button>
+                        </div>
+                        <div class="modal-body px-4 pb-4 pt-0">
+                            <div id="spinner-box" class="text-center"></div>
+                            <div id="alert-box"></div>
+                            {% csrf_token %}
+                            <div class="row">
+                                <div class="col-12">
+                                    <div class="mb-3">
+                                        <label class="control-label form-label">Lesson Link</label>
+                                        <div id="current-link"></div>
+                                        <input class="form-control-plaintext" placeholder="Insert Lesson Link" type="url" name="link" id="event-link" required="" readonly>
+                                    </div>
+                                </div>
+                                <div class="col-12">
+                                    <div class="mb-3">
+                                        <label class="control-label form-label">Student</label>
+                                        <p id="username"></p>
+                                    </div>
+                                </div>
+                                <div class="col-12">
+                                    <div class="mb-3">
+                                        <label class="control-label form-label">Date</label>
+                                        <p id="bookingdate"></p>
+                                    </div>
+                                </div>
+                                <div class="col-12">
+                                    <div class="mb-3">
+                                        <label class="control-label form-label">Time</label>
+                                        <p id="bookingtime"></p>
+                                    </div>
+                                </div>
+                            </div>
+                            <div class="row">
+                                <div class="col-12 text-end">
+                                    <button type="button" class="btn btn-light me-1" data-bs-dismiss="modal">Close</button>
+                                </div>
+                            </div>
+                        </div>
+                    </form>
+                </div> <!-- end modal-content-->
+            </div> <!-- end modal dialog-->
+        </div>
+        <!-- end modal-->
+
+    </div>
+    <!-- end col-12 -->
+</div> <!-- end row -->
+
+{% endlocaltime %}
+
+
+{% endblock content %}
+{% block extrascripts %}
+
+{% load tz %}
+{% localtime off %}
+
+<!-- third party js -->
+<script src="{% static 'vendor/js/fullcalendar.min.js' %}"></script>
+<!-- demo app -->
+<script src="{% static 'schedules/demo.calendar.js' %}"></script>
+<!-- end demo js-->
+<!-- Timepicker -->
+<script type="text/javascript">
+const user_idText = JSON.parse(document.getElementById("user_id").textContent);
+const eventModal = new bootstrap.Modal(document.getElementById("event-modal"), {
+  backdrop: "static",
+});
+const userName = document.getElementById("username");
+const currentLink = document.getElementById("current-link");
+const bookingDate = document.getElementById("bookingdate");
+const bookingTime = document.getElementById("bookingtime");
+const formEvent = document.getElementById("form-event");
+const alertBox = document.getElementById("alert-box");
+const spinnerBox = document.getElementById("spinner-box");
+const csrf = document.getElementsByName("csrfmiddlewaretoken");
+
+
+{% load profile_tags %}
+{% get_country request as country %}
+{% get_profile request as user %}
+{% load tz %}
+
+$('#event-modal').on('hidden.bs.modal', function () {
+    formEvent.classList.remove("was-validated");
+    formEvent[2].value = "";//link
+    formEvent[3].checked = false;
+});
+
+let bookingId = "";
+
+document.addEventListener("DOMContentLoaded", function () {
+    var  onEventClick = function (e){
+        bookingId = "";
+        userName.textContent = "";
+        currentLink.textContent = "";
+        formEvent[2].value = "";//link
+        formEvent[3].checked = true;
+        bookingDate.textContent = "";
+        bookingTime.textContent = "";
+        userName.textContent = e.event.extendedProps.student_id + " - " + e.event._def.title;
+        bookingDate.textContent = e.event.start.toDateString();
+        //console.log(e.event.end.toDateString())
+        //bookingTime.textContent = e.event.start.toLocaleTimeString('en-US', "Asia/Baku");
+        bookingTime.textContent = e.event.extendedProps.time;
+        bookingId = e.event.extendedProps.booking_id;
+        if (e.event.extendedProps.lesson_link !== "None"){
+            formEvent[2].value = e.event.extendedProps.lesson_link;//link
+        }
+        eventModal.show();
+    }
+  var calendarUI = document.getElementById("calendar");
+  var calendar = new FullCalendar.Calendar(calendarUI, {
+    themeSystem: "bootstrap",
+    //slotDuration: "00:10:00",
+    //slotMinTime: "08:00:00",
+    //slotMaxTime: "19:00:00",
+    bootstrapFontAwesome: !1,
+    buttonText: {
+        today: "Today",
+        month: "Month",
+        week: "Week",
+        day: "Day",
+        list: "List",
+        prev: "Prev",
+        next: "Next",
+    },
+    initialView: "dayGridMonth",
+    handleWindowResize: !0,
+    headerToolbar: {
+        left: "prev,next today",
+        center: "title",
+        right: "dayGridMonth,timeGridWeek,timeGridDay,listMonth",
+    },
+    droppable: !0,
+    selectable: !0,
+    timeZone: "{{ user.timezone }}",
+    //duration: {
+      //days: 3
+      //milliseconds: 600000
+    //},
+    //height: 800,
+    //slotDuration: '00:30',
+    //Duration: '00:30',
+    eventClick: onEventClick,
+    events: [
+        {% for obj in task_qs %}
+        {% convert_to_user_timezone obj.date request.user as new_date %}
+            {
+                title: "{{ obj.student.full_name }}",
+                start: "{{new_date|date:"c"}}",
+                //start: "{{obj.date|timezone:user.timezone|date:"c"}}",
+                //start: "{{obj.date|timezone:user.timezone|date:"Y-m-d H:m"}}",
+                className: "bg-success",
+                //Duration: '00:15:00',
+                extendedProps: {
+                    booking_id: "{{ obj.id }}",
+                    student_id: "{{ obj.student.id }}",                    
+                    name: "{{ obj.student.full_name }}",
+                    lesson_link: "{{ obj.lesson_link }}",
+                    status: "{{ obj.status }}",
+                    date: "{{new_date|date:"D F j, Y"}}",
+                    time: "{{new_date|timezone:user.timezone|time:"g:ia"}}"
+                    //date: "{{obj.date|timezone:request.user.teacher.timezone|date:"D F j, Y"}}",
+                    //time: "{{obj.date|timezone:user.timezone|time:"g:ia"}}"
+                },
+            },
+        {% endfor %}
+    ],
+    //timezone: 'UTC'
+    //duration: '00:30:00',
+    //slotMinutes: 5, 
+    //slotDuration: '00:05:00', 
+    
+  });
+  //calendar.setOption('timeZone', "UTC");
+  calendar.render();
+});
+
+//var slotDuration = calendar.getOption('slotDuration')
+
+
+</script>
+
+{% endlocaltime %}
+
+{% endblock extrascripts %}

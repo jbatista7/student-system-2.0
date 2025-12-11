@@ -1,0 +1,22 @@
+{% extends 'auth/base.html' %}
+
+{% block title %}
+Debt Paid
+{% endblock title %}
+
+{% block content %}
+
+<!-- title-->
+<h4 class="mt-0">Ready! <div>Your account has been activated.</div>
+</h4>
+<p class="text-muted mb-4">You can now enjoy our services.</p>
+<p class="text-muted mb-4">If you have problems logging in contact the mokka team.</p>
+
+<div class="d-grid mb-0 text-center">
+    <a href="{% url 'schedules:private-booking-active' %}">
+        <button class="btn btn-primary"><i class="mdi mdi-home"></i> Home page </button>
+    </a>
+</div>
+
+
+{% endblock content %}

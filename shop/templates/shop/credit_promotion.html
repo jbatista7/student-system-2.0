@@ -1,0 +1,141 @@
+{% extends 'base.html' %}
+{% load static %}
+
+{% block title %}credit promotion{% endblock title %}
+
+{% block extracss %}
+<!-- extracss -->
+<link href="{% static 'vendor/css/dataTables.bootstrap5.css' %}" rel="stylesheet" type="text/css">
+<link href="{% static 'vendor/css/responsive.bootstrap5.css' %}" rel="stylesheet" type="text/css">
+<link href="{% static 'schedules/jquery.timepicker.min.css' %}" rel="stylesheet" type="text/css">
+
+<!-- third party css end -->
+{% endblock extracss %}
+
+{% block page_title %}
+<h4 class="page-title">
+    Credit Promotion
+</h4>
+{% endblock page_title %}
+
+
+{% block content %}
+
+{% comment %} <div class="wrapper-grey padded">
+    <div class="container">
+        <h2 class="text-center">Your next trip</h2>
+        <div class="col-xs-12 col-sm-4">
+            <div class="card" style="background: linear-gradient(rgba(0,0,0,0.3), rgba(0,0,0,0.2)), url('https://i1.wp.com/handluggageonly.co.uk/wp-content/uploads/2015/05/IMG_2813-s.jpg?w=1600&ssl=1');">
+                <div class="card-category">City</div>
+                <div class="card-description">
+                    <h2>home</h2>
+                    <p>Lovely house</p>
+                </div>
+                <img class="card-user avatar avatar-large" src="https://github.com/lewagon/bootstrap-challenges/blob/master/11-Airbnb-search-form/images/anne.jpg?raw=true">
+                <a class="card-link" href="#"></a>
+            </div>
+        </div>
+        <div class="col-xs-12 col-sm-4">
+            <div class="card" style="background: linear-gradient(rgba(0,0,0,0.3), rgba(0,0,0,0.2)), url('https://i0.wp.com/handluggageonly.co.uk/wp-content/uploads/2016/04/IMG_5589.jpg?w=1600&ssl=1');">
+                <div class="card-category">City</div>
+                <div class="card-description">
+                    <h2>home</h2>
+                    <p>Lovely house</p>
+                </div>
+                <img class="card-user avatar avatar-large" src="https://github.com/lewagon/bootstrap-challenges/blob/master/11-Airbnb-search-form/images/anne.jpg?raw=true">
+                <a class="card-link" href="#"></a>
+            </div>
+        </div>
+        <div class="col-xs-12 col-sm-4">
+            <div class="card" style="background: linear-gradient(rgba(0,0,0,0.3), rgba(0,0,0,0.2)), url('https://i0.wp.com/handluggageonly.co.uk/wp-content/uploads/2016/03/Positano-Weather.jpg?w=1600&ssl=1');">
+                <div class="card-category">City</div>
+                <div class="card-description">
+                    <h2>Home</h2>
+                    <p>Lovely house</p>
+                </div>
+                <img class="card-user avatar avatar-large" src="https://github.com/lewagon/bootstrap-challenges/blob/master/11-Airbnb-search-form/images/anne.jpg?raw=true">
+                <a class="card-link" href="#"></a>
+            </div>
+        </div>
+    </div>
+</div>
+</div> {% endcomment %}
+
+
+<form method="post" action="{{data.url}}" id="form-payu">
+    {% csrf_token %}
+    <input name="merchantId" id="merchantId" type="hidden" value="{{data.merchantId}}">
+    <input name="accountId" id="accountId" type="hidden" value="{{data.accountId}}">
+    <input name="description" id="description" type="hidden" value="{{data.description}}">
+    <input name="referenceCode" id="referenceCode" type="hidden" value="{{data.referenceCode}}">
+    <input name="amount" id="amount" type="hidden" value="">
+    <input name="tax" id="tax" type="hidden" value="{{data.tax}}">
+    <input name="taxReturnBase" id="taxReturnBase" type="hidden" value="{{data.taxReturnBase}}">
+    <input name="currency" id="currency" type="hidden" value="{{data.currency}}">
+    <input name="signature" id="signature" type="hidden" value="">
+    <input name="test" id="test" type="hidden" value="{{data.test}}">
+    <input name="buyerEmail" id="buyerEmail" type="hidden" value="{{data.buyerEmail}}">
+    <input name="responseUrl" id="responseUrl" type="hidden" value="{{data.responseUrl}}">
+    <input name="buyerFullName" id="buyerFullName" type="hidden" value="{{data.buyerFullName}}">
+    <div class="col-12">
+        <div class="row">
+            {% for obj in promotion_qs %}
+
+            {% load shop_tags %}
+
+
+            <div class="col-md-6 col-lg-3">
+                <div class="card d-block">
+                    <div class="card-body">
+                        <div class="text-center">
+                            <h3>
+                                <img src="{{credit.image.url}}" alt="credit image" class="me-0 me-sm-1" height="47">
+                                {{obj.get_sum_credits}}
+                            </h3>
+                            {% if not obj.additional_credits == 0 %}
+                            <h4 class="card-title d-inline">{{obj.credits}}
+                            </h4>
+                            <h4 class="card-subtitle d-inline text-danger">+ {{obj.additional_credits}} additionals</h4>
+                            {% else %}
+                            <br>
+                            {% endif %}
+
+                        </div>
+                    </div>
+                    <img class="img-fluid" src="{{obj.image.url}}" alt="Promotion image">
+                    <div class="card-body text-center">
+                        <h3>{{currency}} {{obj.price}}</h3>
+                        {% comment %} <div class="float-end"> {% endcomment %}
+                            {% if obj.additional_credits == 0 %}
+                            <button type="submit" class="btn btn-success ms-2" data-price="{{obj.price}}"><i class="mdi mdi-cart me-1"></i>
+                                Add to cart</button>
+                            {% else %}
+                            <button type="submit" class="btn btn-danger ms-2" data-price="{{obj.price}}"><i class="mdi mdi-cart me-1"></i>
+                                Add to cart</button>
+                            {% endif %}
+
+                            <div id="spinner-box" class="text-center"></div>
+                            {% comment %} <button type="button" class="btn btn-sm btn-light">View</button> {% endcomment %}
+                            {% comment %} </div> {% endcomment %}
+                        {% comment %} <a href="javascript: void(0);" class="card-link text-custom">Card link</a>
+                        <a href="javascript: void(0);" class="card-link text-custom">Another link</a> {% endcomment %}
+                    </div> <!-- end card-body-->
+                </div> <!-- end card-->
+            </div><!-- end col -->
+            {% endfor %}
+        </div>
+    </div>
+</form>
+
+
+{% endblock content %}
+
+
+{% block extrascripts %}
+
+<!-- third party js -->
+<script src="{% static 'vendor/js/decimal.min.js' %}"></script>
+<script src="{% static 'shop/creditpromotion.js' %}"></script>
+
+
+{% endblock extrascripts %}

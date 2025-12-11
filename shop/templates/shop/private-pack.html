@@ -1,0 +1,157 @@
+{% extends 'base.html' %}
+{% load static %}
+
+{% block title %}Private Lessons{% endblock title %}
+
+{% block extracss %}
+<!-- extracss -->
+<link href="{% static 'vendor/css/dataTables.bootstrap5.css' %}" rel="stylesheet" type="text/css">
+<link href="{% static 'vendor/css/responsive.bootstrap5.css' %}" rel="stylesheet" type="text/css">
+<link href="{% static 'schedules/jquery.timepicker.min.css' %}" rel="stylesheet" type="text/css">
+
+<!-- third party css end -->
+{% endblock extracss %}
+
+{% block page_title %}
+<h4 class="page-title">
+    Private Lessons
+</h4>
+{% endblock page_title %}
+
+
+{% block content %}
+
+<div class="row">
+    <div class="col-12">
+        <div class="row">
+            {% for obj in privatepack %}
+            <div class="col-lg-6 col-xxl-3">
+                <!-- project card -->
+                <div class="card d-block">
+                    <!-- project-thumbnail -->
+                    <img class="card-img-top" src="{{obj.image.url}}" alt="private lesson image">
+
+                    <div class="card-body position-relative">
+
+                        <!-- project title-->
+                        <h4 class="mt-0 mb-3">
+                            <class="text-title">{{obj.name}}
+                                <h5>{{obj.level.name}}</h5>
+                        </h4>
+                        <h5>Overview</h5>
+                        <p style="text-align: justify;" class="text-muted font-13 mb-3">{{obj.description}}</p>
+
+                        <!-- project detail-->
+                        <div class="row">
+                            <div class="col-md-4">
+                                <div class="mb-4">
+                                    <h5>Lessons</h5>
+                                    <p>{{obj.number_of_lessons}}</p>
+                                </div>
+                            </div>
+                            <div class="col-md-4">
+                                <div class="mb-4">
+                                    <h5>Credits</h5>
+                                    <p>{{obj.pack_credits}}</p>
+                                </div>
+                            </div>
+                        </div>
+                        <div class="text-center">
+                            <a href="javascript:void(0);" data-bs-toggle="modal" data-bs-target="#get-privatepack-modal"
+                                id="add-privatepack">
+                                <button type="button" class="btn btn-warning"
+                                    onclick="get_privatepack_modal('{{obj.id}}', '{{obj.status}}');">I want it!</button>
+                            </a>
+                        </div>
+                    </div> <!-- end card-body-->
+                </div> <!-- end card-->
+            </div> <!-- end col -->
+            {% endfor %}
+        </div>
+    </div>
+</div>
+<!-- end row-->
+
+
+<!-- privatepack Task MODAL -->
+<div class="modal fade" id="get-privatepack-modal" tabindex="-1">
+    <div class="modal-dialog">
+        <div class="modal-content">
+            <div class="modal-header py-3 px-4 border-bottom-0">
+                <h5 class="modal-title" id="get-privatepack-modal-title">Get privatepack</h5>
+                <button type="button" class="btn-close" data-bs-dismiss="modal" aria-label="Close"></button>
+            </div>
+            <div class="modal-body px-4 pb-4 pt-0">
+                <div class="col-12">
+                    <div class="mb-3">
+                        Are you sure you want to get this package?
+                    </div>
+                </div>
+                <form id="privatepack-form">
+                    {% csrf_token %}
+                    {{ request.user.id|json_script:"user_id" }}
+                    <div id="spinner-privatepack-box" class="text-center"></div>
+                    <div id="alert-privatepack-box"></div>
+                    <div class="row">
+                        <div class="col-12 text-end">
+                            <button type="button" class="btn btn-light me-1" data-bs-dismiss="modal">No</button>
+                            <button type="submit" class="btn btn-success" id="btn-privatepack-event">Yes</button>
+                        </div>
+                    </div>
+                </form>
+            </div>
+        </div> <!-- end modal-content-->
+    </div> <!-- end modal dialog-->
+</div>
+<!-- end modal-->
+
+<!-- Show Lesson Link MODAL -->
+<div class="modal fade" id="lesson-link-modal" tabindex="-1">
+    <div class="modal-dialog">
+        <div class="modal-content">
+            <div class="modal-header py-3 px-4 border-bottom-0">
+                <h5 class="modal-title" id="lesson-modal-title">Lesson link</h5>
+                <button type="button" class="btn-close" data-bs-dismiss="modal" aria-label="Close"></button>
+            </div>
+            <div class="modal-body px-4 pb-4 pt-0">
+                <div class="col-12">
+                    <div class="mb-3">
+                        <a href="www.linkedin.com/company/mokka-online" target="_blank" rel="noopener noreferrer"
+                            id="lesson-link">
+                            <span></span>
+                        </a>
+                    </div>
+                </div>
+            </div>
+        </div> <!-- end modal-content-->
+    </div> <!-- end modal dialog-->
+</div>
+<!-- end modal-->
+
+<!-- Show purchase reminder MODAL -->
+<div class="modal fade" id="purchase-reminder-modal" tabindex="-1">
+    <div class="modal-dialog">
+        <div class="modal-content">
+            <div class="modal-header py-3 px-4 border-bottom-0">
+                <h5 class="modal-title" id="purchase-reminder-modal-title">Lesson link</h5>
+                <button type="button" class="btn-close" data-bs-dismiss="modal" aria-label="Close"></button>
+            </div>
+            <div class="modal-body px-4 pb-4 pt-0">
+                <div class="col-12">
+                    <div class="mb-3">
+                        Your lessons are running out, go to store for more.
+                    </div>
+                </div>
+            </div>
+        </div> <!-- end modal-content-->
+    </div> <!-- end modal dialog-->
+</div>
+<!-- end modal-->
+
+{% endblock content %}
+
+{% block extrascripts %}
+
+<script src="{% static 'shop/privatepack.js' %}"></script>
+
+{% endblock extrascripts %}

@@ -1,0 +1,155 @@
+{% load static %}
+<div class="leftside-menu">
+
+    <!-- LOGO -->
+    <a href="{% url 'schedules:private-booking-active' %}" class="logo text-center logo-light">
+        <span class="logo-lg">
+            <img src="{% static 'img/Mokka-Letra-Negra.png' %}" alt="" height="47">
+        </span>
+        <span class="logo-sm">
+            <img src="{% static 'img/Mokka-Letra-Negra.png' %}" alt="" height="18">
+        </span>
+    </a>
+
+    <!-- LOGO -->
+    <a href="{% url 'schedules:private-booking-active' %}" class="logo text-center logo-dark">
+        <span class="logo-lg">
+            <img src="{% static 'img/Mokka-Letra-Negra.png' %}" alt="logo" height="47">
+        </span>
+        <span class="logo-sm">
+            <img src="{% static 'img/Mokka-Letra-Negra.png' %}" alt="logo" height="18">
+        </span>
+    </a>
+
+    <div class="h-100" id="leftside-menu-container" data-simplebar="">
+
+        <!--- Sidemenu -->
+        <ul class="side-nav">
+
+            <li class="side-nav-title side-nav-item">Academy</li>
+
+            <li class="side-nav-item">
+                <a data-bs-toggle="collapse" href="#sidebarTasks" aria-expanded="false" aria-controls="sidebarTasks" class="side-nav-link">
+                    <i class="uil-calendar-alt"></i>
+                    <span> Class Schedule </span>
+                    <span class="menu-arrow"></span>
+                </a>
+                <div class="collapse" id="sidebarTasks">
+                    <ul class="side-nav-second-level">
+                        <li class="side-nav-item">
+                            <a data-bs-toggle="collapse" href="#sidebarSecondLevel" aria-expanded="false" aria-controls="sidebarSecondLevel">
+                                <span> Group </span>
+                                <span class="menu-arrow"></span>
+                            </a>
+                            <div class="collapse" id="sidebarSecondLevel">
+                                <ul class="side-nav-third-level">
+                                    <li>
+                                        <a href="{% url 'schedules:group-booking-ongoing' %}">Ongoing</a>
+                                    </li>
+                                    <li>
+                                        <a href="{% url 'schedules:group-booking-open' %}">Open</a>
+                                    </li>
+                                    <li>
+                                        <a href="{% url 'schedules:group-booking-finished' %}">Finished</a>
+                                    </li>
+                                </ul>
+                            </div>
+                        </li>
+                        <li class="side-nav-item">
+                            <a data-bs-toggle="collapse" href="#sidebarSecondLevel2" aria-expanded="false" aria-controls="sidebarSecondLevel">
+                                <span> Private </span>
+                                <span class="menu-arrow"></span>
+                            </a>
+                            <div class="collapse" id="sidebarSecondLevel2">
+                                <ul class="side-nav-third-level">
+                                    <li>
+                                        <a href="{% url 'schedules:private-booking-active' %}">Active</a>
+                                    </li>
+                                    <li>
+                                        <a href="{% url 'schedules:private-booking-finished' %}">Finished</a>
+                                    </li>
+                                </ul>
+                            </div>
+                        </li>
+                    </ul>
+                </div>
+            </li>
+
+
+            <li class="side-nav-item">
+                <a href="{% url 'lessons:support-and-sales' %}" class="side-nav-link">
+                    <i class="uil-life-ring"></i>
+                    <span> Support and Sales </span>
+                </a>
+            </li>
+
+            <li class="side-nav-item">
+                <a href="{% url 'lessons:magazines' %}" class="side-nav-link">
+                    <i class="uil-book-open"></i>
+                    <span> Magazine </span>
+                </a>
+            </li>
+
+            {% if request.user.role %}
+            {% if request.user.role == 'student' %}
+            <li class="side-nav-item">
+                <a data-bs-toggle="collapse" href="#sidebarshop" aria-expanded="false" aria-controls="sidebarTasks" class="side-nav-link">
+                    <i class="uil-shopping-cart-alt"></i>
+                    <span> Store </span>
+                    <span class="menu-arrow"></span>
+                </a>
+                <div class="collapse" id="sidebarshop">
+                    <ul class="side-nav-second-level">
+                        <li>
+                            <a href="{% url 'shop:group-lesson-shop' %}">Group Lessons</a>
+                        </li>
+                        <li>
+                            <a href="{% url 'shop:private-lesson-shop' %}">Private Lessons</a>
+                        </li>
+                        <li>
+                            <a href="{% url 'shop:payu_credit' %}">Credits</a>
+                        </li>
+                        <li>
+                            <a href="{% url 'shop:shopping' %}">My shopping</a>
+                        </li>
+                    </ul>
+                </div>
+            </li>
+            {% load shop_tags %}
+            {% promotion_state as promotion_state %}
+            {% if promotion_state %}
+            <li class="side-nav-item">
+                <a href="{% url 'shop:credit-promotion' %}" class="side-nav-link">
+                    <i class="uil-tag-alt"></i>
+                    <span class="badge bg-danger text-light float-end">New</span>
+                    <span> Promotion! </span>
+                </a>
+            </li>
+            {% endif %}
+            {% endif %}
+            {% endif %}
+
+        </ul>
+        <!-- End Sidebar -->
+
+        <!-- social-->
+        <div class="text-center mt-4 social-fixed">
+            <ul class="social-list list-inline mt-3">
+                <li class="list-inline-item mb-3">
+                    <a href="https://www.facebook.com/mokkaonline.usa" class="social-list-item border-primary text-primary" target="_blank" rel="noopener noreferrer"><i class="mdi mdi-facebook"></i></a>
+                </li>
+                <li class="list-inline-item mb-3">
+                    <a href="https://www.instagram.com/mokka_school/" class="social-list-item border-danger text-danger" target="_blank" rel="noopener noreferrer"><i class="mdi mdi-instagram"></i></a>
+                </li>
+                <li class="list-inline-item">
+                    <a href="https://www.linkedin.com/company/mokka-online" class="social-list-item border-info text-info" target="_blank" rel="noopener noreferrer"><i class="mdi mdi-linkedin"></i></a>
+                </li>
+            </ul>
+        </div>
+
+        <div class="clearfix"></div>
+
+
+    </div>
+    <!-- Sidebar -left -->
+</div>

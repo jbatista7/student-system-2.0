@@ -1,0 +1,363 @@
+{% extends 'base.html' %}
+{% load static %}
+{% block title %}Group Bookings{% endblock title %}
+
+<!-- extracss -->
+{% block extracss %}
+
+<link href="{% static 'vendor/css/dataTables.bootstrap5.css' %}" rel="stylesheet" type="text/css">
+<link href="{% static 'vendor/css/responsive.bootstrap5.css' %}" rel="stylesheet" type="text/css">
+<link href="{% static 'vendor/css/fullcalendar.min.css' %}" rel="stylesheet" type="text/css">
+<link href="{% static 'vendor/css/jstree.min.css' %}" rel="stylesheet" type="text/css">
+<!-- third party css end -->
+
+{% endblock extracss %}
+{% block page_title %}
+
+<h4 class="page-title">
+    Finished Group Bookings
+</h4>
+
+{% endblock page_title %}
+{% block content %}
+{% load tz %}
+
+{% load convert_timezone_tag %}
+
+{% localtime off %}
+
+{{ request.user.id|json_script:"user_id" }}
+
+<div class="row">
+    <div class="col-12">
+        <div class="card">
+            <div id="calendar" class="card" style="padding:20px;"></div>
+        </div> <!-- end card -->
+
+        <!-- Add New Event MODAL -->
+        <div class="modal fade" id="event-modal" tabindex="-1">
+            <div class="modal-dialog">
+                <div class="modal-content">
+                    <form class="needs-validation" name="event-form" id="form-event" novalidate="">
+                        <div class="modal-header py-3 px-4 border-bottom-0">
+                            <h5 class="modal-title" id="modal-title">Group Booking</h5>
+                            <button type="button" class="btn-close" data-bs-dismiss="modal" aria-label="Close"></button>
+                        </div>
+                        <div class="modal-body px-4 pb-4 pt-0">
+                            <div id="spinner-box" class="text-center"></div>
+                            <div id="alert-box"></div>
+                            {% csrf_token %}
+                            <ul class="nav nav-tabs nav-justified nav-bordered mb-3">
+                                <li class="nav-item">
+                                    <a href="#home-b2" data-bs-toggle="tab" aria-expanded="true" class="nav-link active">
+                                        <i class="mdi mdi-home-variant d-md-none d-block"></i>
+                                        <span class="d-none d-md-block">Pack</span>
+                                    </a>
+                                </li>
+                                <li class="nav-item">
+                                    <a href="#settings-b2" data-bs-toggle="tab" aria-expanded="false" class="nav-link">
+                                        <i class="mdi mdi-settings-outline d-md-none d-block"></i>
+                                        <span class="d-none d-md-block">Students</span>
+                                    </a>
+                                </li>
+                            </ul>
+
+                            <div class="tab-content">
+                                <div class="tab-pane show active" id="home-b2">
+                                    <div class="row">
+                                        <div class="col-12">
+                                            <div class="mb-3">
+                                                <label class="control-label form-label">Group</label>
+                                                <p id="group-pack-name"></p>
+                                            </div>
+                                        </div>
+                                        <div class="col-12">
+                                            <div class="mb-3">
+                                                <label class="control-label form-label">Start Date</label>
+                                                <p id="start-date"></p>
+                                            </div>
+                                        </div>
+                                        <div class="col-12">
+                                            <div class="mb-3">
+                                                <label class="control-label form-label">Finished Date</label>
+                                                <p id="end-date"></p>
+                                            </div>
+                                        </div>
+                                    </div>
+                                </div>
+                                <div class="tab-pane" id="settings-b2">
+                                    <div class="col-12">
+                                        <div class="mb-3" id="students">
+                                        </div>
+                                    </div>
+                                </div>
+                            </div>
+
+                            <div class="row">
+                                <div class="col-12 text-end">
+                                    <button type="button" class="btn btn-light me-1" data-bs-dismiss="modal">Close</button>
+                                </div>
+                            </div>
+                        </div>
+                    </form>
+                </div> <!-- end modal-content-->
+            </div> <!-- end modal dialog-->
+        </div>
+        <!-- end modal-->
+    </div>
+    <!-- end col-12 -->
+</div> <!-- end row -->
+
+{% endlocaltime %}
+
+{% endblock content %}
+{% block extrascripts %}
+{% load tz %}
+{% localtime off %}
+<!-- third party js -->
+<script src="{% static 'vendor/js/fullcalendar.min.js' %}"></script>
+<script src="{% static 'vendor/js/jstree.min.js' %}"></script>
+<script src="{% static 'vendor/js/fullcalendar.min.js' %}"></script>
+<script src="{% static 'schedules/demo.jstree.js' %}"></script>
+<!-- demo app -->
+<!-- end demo js-->
+<!-- Timepicker -->
+<script type="text/javascript">
+    const user_idText = JSON.parse(document.getElementById("user_id").textContent);
+    const eventModal = new bootstrap.Modal(document.getElementById("event-modal"), {
+    backdrop: "static",
+    });
+    //const userName = document.getElementById("username");
+    const groupbookingDetails = document.getElementById("home-b2");
+    const students = document.getElementById("students");
+    const groupPackName = document.getElementById("group-pack-name");
+    const startDate = document.getElementById("start-date");
+    const endDate = document.getElementById("end-date");
+    const formEvent = document.getElementById("form-event");
+    const alertBox = document.getElementById("alert-box");
+    const spinnerBox = document.getElementById("spinner-box");
+    const csrf = document.getElementsByName("csrfmiddlewaretoken");
+
+    {% load profile_tags %}
+    {% get_country request as country %}
+    {% get_profile request as user %}
+
+    {% load convert_timezone_tag %}
+
+
+    //{% load tz %}
+
+    $('#event-modal').on('hidden.bs.modal', function () {
+        formEvent.classList.remove("was-validated");
+    });
+
+    let bookingId = "";
+
+    let students_list = [];
+
+    {% for obj in groupbooking %}
+        {% for student in obj.students.all %}
+            students_list.push({
+                id:   "{{student.id}}",
+                bookingId: "{{obj.id}}",
+                group_pack: "{{obj.group_pack.name}}",
+                name: "{{student}}"
+                })
+        {% endfor %}
+        //console.log("{{ obj }}")
+    {% endfor %}
+
+    let colors = [
+    "bg-primary",
+    "bg-secondary",
+    "bg-success",
+    "bg-danger",
+    "bg-warning",
+    "bg-info",
+    "bg-light",
+    "bg-dark",
+    ]
+
+    let groupbookingColor = {};
+    {% for obj in groupbooking %}
+        colorIndex = parseInt("{{ forloop.counter }}")%8,
+        groupbookingColor["{{obj.id}}"] = colors[colorIndex];
+        //groupbookingColor["{{obj.group_pack.name}}"] = colors[colorIndex];
+    {% endfor %}
+
+    document.addEventListener("DOMContentLoaded", function () {
+        var  onEventClick = function (e){
+            groupbookingDetails.innerHTML = "";
+            bookingId = "";
+            students.innerHTML = "";
+            {% for obj in groupbooking %}
+                groupbookingDetails.innerHTML = 
+                `
+                <!-- project title-->
+                <h4 class="mt-0 mb-3">
+                    <class="text-title">{{obj.group_pack}}
+                </h4>
+                <h5>Overview</h5>
+                <p class="text-muted font-13 mb-3">{{obj.group_pack.description}}</p>
+
+                <!-- project detail-->
+                <div class="row">
+                    {% default_timezone obj.start_date as new_start_date %}
+                    {% default_timezone obj.end_date as new_end_date %}
+                    <div class="col-md-4">
+                        <div class="mb-3">
+                            <h5>Start Date</h5>
+                            <p>{{new_start_date|date:"D F j, Y"}} <br>{{new_start_date|time:"g:i a"}} </p>
+                            
+                        </div>
+                    </div>
+                    <div class="col-md-4">
+                        <div class="mb-3">
+                            <h5>End Date</h5>
+                            <p>{{new_end_date|date:"D F j, Y"}} <br>{{new_end_date|time:"g:i a"}} </p>
+                            
+                        </div>
+                    </div>
+                    <div class="col-md-4">
+                        <div class="mb-4">
+                            <h5>Credits</h5>
+                            <p>{{obj.group_pack.pack_credits}}</p>
+                        </div>
+                    </div>
+                </div>
+
+                <h5>Schedule</h5>
+                {% weekdays_timezone obj.sunday obj.monday obj.tuesday obj.wednesday obj.thursday obj.friday obj.saturday request.user as new_date %}
+                <div class="col-sm">
+                    <div class="d-flex justify-content-start">
+                        <div>
+                            <ul class="list-inline font-13">
+                                {% if obj.sunday %}
+                                    <li class="list-inline-item">
+                                        <i class='uil uil-schedule font-16 me-1'></i> Sunday {{new_date.sunday|time:"g:i a"}}
+                                    </li><br>
+                                {% endif %}
+                                {% if obj.monday %}
+                                    <li class="list-inline-item">
+                                        <i class='uil uil-schedule font-16 me-1'></i> Monday {{new_date.monday|time:"g:i a"}}
+                                    </li><br>
+                                {% endif %}
+                                {% if obj.tuesday %}
+                                    <li class="list-inline-item">
+                                        <i class='uil uil-schedule font-16 me-1'></i> Tuesday {{new_date.tuesday|time:'g:i a'}}
+                                    </li><br>
+                                {% endif %}
+                                {% if obj.wednesday %}
+                                    <li class="list-inline-item">
+                                        <i class='uil uil-schedule font-16 me-1'></i> Wednesday {{new_date.wednesday|time:"g:i a"}}
+                                    </li><br>
+                                {% endif %}
+                                {% if obj.thursday %}
+                                    <li class="list-inline-item">
+                                        <i class='uil uil-schedule font-16 me-1'></i> Thursday {{new_date.thursday|time:"g:i a"}}
+                                    </li><br>
+                                {% endif %}
+                                {% if obj.friday %}
+                                    <li class="list-inline-item">
+                                        <i class='uil uil-schedule font-16 me-1'></i> Friday {{new_date.friday|time:"g:i a"}}
+                                    </li><br>
+                                {% endif %}
+                                {% if obj.saturday %}
+                                    <li class="list-inline-item">
+                                        <i class='uil uil-schedule font-16 me-1'></i> Saturday {{new_date.saturday|time:"g:i a"}}
+                                    </li><br>
+                                {% endif %}
+                            </ul>
+                        </div>
+                    </div> <!-- end .d-flex-->
+                </div> <!-- end col -->
+                `
+            {% endfor %}
+
+            startDate.textContent = "";
+            endDate.textContent = ""; 
+            groupPackName.textContent = "";
+            startDate.textContent = e.event.extendedProps.start_date;
+            endDate.textContent = e.event.extendedProps.end_date;
+            groupPackName.textContent = e.event.extendedProps.group_name;
+            bookingId = e.event.extendedProps.booking_id;
+            if (e.event.extendedProps.students_lesson.length > 0){            
+                let students_lesson = e.event.extendedProps.students_lesson;
+                const $ul = document.createElement("ul"),
+                $fragment = document.createDocumentFragment();
+
+                $ul.classList.add("list-group");
+                $ul.setAttribute("id", "student-group");
+
+                students_lesson.forEach((el) => {
+                    if (el.bookingId === e.event.extendedProps.booking_id)
+                    {
+                        const $li = document.createElement("li");
+                        $li.classList.add("list-group-item");
+                        //$li.dataset.student_id = el.id;
+                        $li.innerHTML = `
+                            <div data-student_id="${el.id}" value="" aria-label="..."></div>
+                            ${el.name}
+                        `;
+                        $fragment.appendChild($li);
+                    }
+                });
+
+                $ul.appendChild($fragment);
+                students.appendChild($ul);
+                
+            }
+            eventModal.show();
+        }
+    var calendarUI = document.getElementById("calendar");
+    var calendar = new FullCalendar.Calendar(calendarUI, {
+        themeSystem: "bootstrap",
+        bootstrapFontAwesome: !1,
+        buttonText: {
+            today: "Today",
+            month: "Month",
+            week: "Week",
+            day: "Day",
+            list: "List",
+            prev: "Prev",
+            next: "Next",
+        },
+        initialView: "dayGridMonth",
+        handleWindowResize: !0,
+        headerToolbar: {
+            left: "prev,next today",
+            center: "title",
+            right: "dayGridMonth,timeGridWeek,timeGridDay,listMonth",
+        },
+        droppable: !0,
+        selectable: !0,
+        //timeZone: "{{ user.timezone }}",
+        //height: 800,
+        eventClick: onEventClick,
+        events: [
+            {% for obj in groupbooking %}
+                {% default_timezone obj.start_date as new_start_date %}
+                {% default_timezone obj.end_date as new_end_date %}
+                    {
+                        title: "{{ obj }}",
+                        start: "{{ obj.end_date|date:"c" }}",
+                        className: groupbookingColor["{{obj.id}}"],
+                        extendedProps: {
+                            booking_id: "{{ obj.id }}",
+                            group_name: "{{ obj }}",
+                            status: "{{ obj.status }}",
+                            start_date: "{{new_start_date|date:"D F j, Y g:i a"}}",
+                            end_date: "{{new_end_date|date:"D F j, Y g:i a"}}",
+                            students_lesson: students_list,
+                        }, 
+                    },                
+            {% endfor %}
+        ],
+    });
+    calendar.render();
+    });
+
+</script>
+{% endlocaltime %}
+
+{% endblock extrascripts %}
