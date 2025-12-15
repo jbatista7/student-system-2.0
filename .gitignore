@@ -1,4 +1,6 @@
 py3.10.11/
+venv/
+venv3.12/
 db.sqlite3
 *.log
 *.pot
@@ -9,5 +11,6 @@ db.sqlite3-journal
 .vscode
 static
 media
-settings.py
+studentsystem_config.json
 languageacademy/settings.py
+*.ps1
